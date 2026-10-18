@@ -1,0 +1,44 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Credentials and machine-local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.ssh/
+.aws/
+.codex/
+.vscode/
+
+# Training artifacts: keep small result CSVs and figures versioned
+checkpoints/
+replay_buffer/
+replay_buffers/
+datasets/
+logs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.mp4
+*.zip
+*.tar
+*.tar.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
