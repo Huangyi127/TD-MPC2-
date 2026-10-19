@@ -2,11 +2,11 @@
 
 双端开发：[Windows / Ubuntu Git 同步指南](docs/git_sync.md)。
 
-> 详细执行入口：[推杯入位详细执行计划](docs/coffee_push_execution_plan.md)。包含 A–I 九个阶段的操作步骤、逐项工时、依赖关系、验收标准、摩擦随机化实验与求职交付。
+> 详细执行入口：[推杯入位详细执行计划](docs/执行计划.md)。包含 A–I 九个阶段的操作步骤、逐项工时、依赖关系、验收标准、摩擦随机化实验与求职交付。
 > 推荐完整周期约 3–4 周，人工 50–73 小时，另留 10–15 小时缓冲；机器训练时间按实测吞吐另计。下面保留的是 v2.0 初步方案，其中七天安排仅作早期冲刺参考；排期、评测规模与实验范围以详细计划为准。
 > 当前完成的是规划；代码适配、环境安装、训练和图表均尚未执行，不代表已有实验结果。
 
-建议最终 GitHub 仓库名：`tdmpc2-coffee-push`。当前沿用已有本地文件夹，旧 Reacher 规划归档在 [docs/reacher_plan_archived.md](docs/reacher_plan_archived.md)。后续执行以[详细计划](docs/coffee_push_execution_plan.md)为依据，本文件保留任务背景与初步技术说明。
+远程仓库：[Gitee · td-mpc2-coffee-push](https://gitee.com/huang-yi720104/td-mpc2-coffee-push)。当前沿用已有本地文件夹。后续执行以[详细计划](docs/执行计划.md)为依据，本文件保留任务背景与初步技术说明。
 
 ## 1. 项目目标与范围
 

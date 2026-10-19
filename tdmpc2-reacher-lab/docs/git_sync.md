@@ -8,12 +8,12 @@ Git 仓库根目录是 `TD-MPC2复现`，项目在其中的 `tdmpc2-reacher-lab/
 
 ## Ubuntu 首次获取
 
-先取得远程仓库地址，将下面的 `<REMOTE_URL>` 替换成实际 HTTPS 或 SSH 地址，不保留尖括号。
+远程仓库：[Gitee · td-mpc2-coffee-push](https://gitee.com/huang-yi720104/td-mpc2-coffee-push)。Ubuntu 上执行：
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone <REMOTE_URL> tdmpc2-workspace
+git clone https://gitee.com/huang-yi720104/td-mpc2-coffee-push.git tdmpc2-workspace
 cd tdmpc2-workspace/tdmpc2-reacher-lab
 code .
 ```
