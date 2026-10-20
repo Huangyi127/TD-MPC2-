@@ -8,12 +8,12 @@ Git 仓库根目录是 `TD-MPC2复现`，项目在其中的 `tdmpc2-reacher-lab/
 
 ## Ubuntu 首次获取
 
-远程仓库：[Gitee · td-mpc2-coffee-push](https://gitee.com/huang-yi720104/td-mpc2-coffee-push)。Ubuntu 上执行：
+远程仓库：[GitHub · Huangyi127/TD-MPC2-](https://github.com/Huangyi127/TD-MPC2-)。Ubuntu 配置好 GitHub SSH 公钥后执行：
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone https://gitee.com/huang-yi720104/td-mpc2-coffee-push.git tdmpc2-workspace
+git clone git@github.com:Huangyi127/TD-MPC2-.git tdmpc2-workspace
 cd tdmpc2-workspace/tdmpc2-reacher-lab
 code .
 ```
@@ -29,6 +29,10 @@ git status
 ```
 
 私有仓库需要在 Ubuntu 单独认证。HTTPS 使用服务商支持的令牌/凭据助手，SSH 使用已经登记到相应账号的 SSH 公钥。Windows 的 Git 登录不会自动复制到 Ubuntu。不要把令牌写到仓库 URL、脚本或 Markdown 中，也不要提交私钥。
+
+克隆前可用 `ssh -T git@github.com` 检查 SSH 认证。成功时 GitHub 会显示已认证的用户名，并说明不提供 Shell；此测试可能以非零退出码结束，以认证消息为准。若提示 `Permission denied (publickey)`，需要将 Ubuntu 的 SSH 公钥添加到 [GitHub SSH keys 设置](https://github.com/settings/keys)。只添加 `.pub` 公钥，私钥保留在原机器。
+
+若采用 HTTPS 认证，也可使用 `git clone https://github.com/Huangyi127/TD-MPC2-.git tdmpc2-workspace` 获取同一个仓库；私有仓库仍需配置自己的 GitHub 凭据。
 
 Ubuntu 第一次提交前设置作者身份；引号中的文字替换为自己的信息：
 
