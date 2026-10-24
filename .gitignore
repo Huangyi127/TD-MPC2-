@@ -42,3 +42,8 @@ wandb/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local verification environments and downloaded upstream sources
+/work/
+/tdmpc2-reacher-lab/external/
+/tdmpc2-reacher-lab/runs/

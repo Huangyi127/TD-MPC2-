@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Coffee Push - short training",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${env:HOME}/miniconda3/envs/coffee-tdmpc2/bin/python",
+      "program": "${workspaceFolder}/tdmpc2-reacher-lab/scripts/train_smoke.py",
+      "cwd": "${workspaceFolder}/tdmpc2-reacher-lab",
+      "console": "integratedTerminal",
+      "env": { "MUJOCO_GL": "egl" }
+    }
+  ]
+}

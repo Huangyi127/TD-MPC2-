@@ -1,0 +1,30 @@
+# Pipeline verification, not a claim that 4k steps can solve Coffee Push.
+task: coffee-push-v3
+seed: 1
+steps: 4000
+model_size: 5
+batch_size: 128
+buffer_size: 20000
+compile: false
+episodic: false
+max_episode_steps: 500
+seed_steps: 2500
+# The upstream trainer uses seed_steps initial updates; shorten ONLY for smoke.
+warmup_updates: 20
+eval_freq: 2000
+eval_episodes: 2
+eval_seed_start: 201
+checkpoint_freq: 2000
+log_freq: 100
+mpc: true
+horizon: 3
+iterations: 6
+num_samples: 512
+num_elites: 64
+num_pi_trajs: 24
+reward_function_version: v2
+render_backend: egl
+camera_name: corner4
+video_width: 384
+video_height: 384
+video_fps: 20

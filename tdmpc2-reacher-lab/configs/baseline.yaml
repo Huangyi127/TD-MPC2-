@@ -1,0 +1,9 @@
+extends: smoke.yaml
+steps: 300000
+batch_size: 256
+buffer_size: 300000
+warmup_updates: 2500
+eval_freq: 25000
+eval_episodes: 5
+checkpoint_freq: 50000
+log_freq: 500
