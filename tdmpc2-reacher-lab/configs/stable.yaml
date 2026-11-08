@@ -1,0 +1,29 @@
+# New task variant: learned braking + low-speed upright dwell. Train from scratch.
+extends: baseline.yaml
+reward_mode: stable
+observation_mode: kinematics
+steps: 300000
+batch_size: 128
+horizon: 5
+eval_freq: 10000
+eval_episodes: 10
+checkpoint_freq: 10000
+stability:
+  goal_radius_m: 0.025
+  height_tolerance_m: 0.015
+  max_tilt_deg: 15.0
+  max_speed_mps: 0.03
+  max_angular_speed_radps: 0.5
+  hold_steps: 50
+  near_radius_m: 0.08
+  velocity_filter_tau_s: 0.05
+  original_weight: 0.15
+  progress_weight: 10.0
+  position_weight: 1.0
+  hold_weight: 3.0
+  speed_weight: 0.5
+  overshoot_weight: 0.8
+  tilt_weight: 0.5
+  height_weight: 0.5
+  action_weight: 0.01
+  smoothness_weight: 0.03

@@ -1,6 +1,7 @@
 """Project configuration, with the upstream network/loss defaults retained."""
 
 from pathlib import Path
+import math
 import yaml
 
 from coffee_lab.upstream import ROOT, activate_source
@@ -45,6 +46,25 @@ def validate(settings):
         raise ValueError("Invalid policy trajectory count.")
     if settings.get("episodic"):
         raise ValueError("Coffee Push baseline uses time truncation, not success termination.")
+    from coffee_lab.stability import DEFAULTS, parameters
+    mode = settings.get("reward_mode", "original")
+    observation = settings.get("observation_mode", "original")
+    if mode not in {"original", "stable"} or observation not in {"original", "kinematics"}:
+        raise ValueError("Invalid reward_mode or observation_mode.")
+    if mode == "stable" and observation != "kinematics":
+        raise ValueError("Stable reward requires observation_mode: kinematics.")
+    overrides = settings.get("stability", {})
+    if not isinstance(overrides, dict) or set(overrides) - set(DEFAULTS):
+        raise ValueError("Unknown stability settings.")
+    p = parameters(settings)
+    for key, value in p.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"Invalid stability parameter: {key}")
+        if key in {"goal_radius_m", "height_tolerance_m", "max_tilt_deg", "max_speed_mps",
+                   "max_angular_speed_radps", "near_radius_m", "velocity_filter_tau_s"} and value == 0:
+            raise ValueError(f"{key} must be positive")
+    if type(p["hold_steps"]) is not int or not 1 <= p["hold_steps"] <= settings["max_episode_steps"]:
+        raise ValueError("hold_steps must fit within an episode.")
     return settings
 
 
@@ -54,7 +74,9 @@ def agent_config(settings, env, run_dir):
     from common.parser import cfg_to_dataclass
     from omegaconf import OmegaConf
 
-    base = yaml.safe_load((source / "tdmpc2/config.yaml").read_text(encoding="utf-8"))
+    # Match upstream Hydra parsing: PyYAML treats literals such as 3e-4 and
+    # 1e-4 as strings, breaking optimizer construction and entropy updates.
+    base = OmegaConf.to_container(OmegaConf.load(source / "tdmpc2/config.yaml"))
     base.pop("defaults", None)
     base = {key: (None if value == "???" else value) for key, value in base.items()}
     base.update(settings)

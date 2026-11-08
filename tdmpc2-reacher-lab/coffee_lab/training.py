@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from coffee_lab.io import append_csv, save_weights, write_json
+from coffee_lab.stability import PlacementEpisode, parameters
 
 
 class Episode:
@@ -47,6 +48,8 @@ def train_loop(settings, env, agent, buffer, run_dir, eval_callback=None,
     episode = Episode(obs, env.action_space.shape)
     latest_metrics = {}
     success_any, first_success = False, None
+    placement = PlacementEpisode(parameters(settings)["hold_steps"])
+    original_return = 0.0
     try:
         for step in range(1, settings["steps"] + 1):
             if step <= settings["seed_steps"]:
@@ -60,6 +63,9 @@ def train_loop(settings, env, agent, buffer, run_dir, eval_callback=None,
             episode.add(next_obs, action, reward, terminated)
             success = bool(info["success"])
             success_any = success_any or success
+            original_return += float(info.get("original_reward", reward))
+            if "placement" in info:
+                placement.add(info["placement"])
             if success and first_success is None:
                 first_success = episode.steps
             obs = next_obs
@@ -74,6 +80,8 @@ def train_loop(settings, env, agent, buffer, run_dir, eval_callback=None,
                     "step": step, "episode": episode_idx, "env_steps": episode.steps,
                     "episode_return": sum(episode.rewards[1:]), "success_any": int(success_any),
                     "success_final": int(success), "first_success_step": first_success,
+                    "original_episode_return": original_return,
+                    **placement.summary(),
                     "final_distance_m": float(np.linalg.norm(np.asarray(scene["cup"]) - scene["target"])),
                     "terminated": int(terminated), "truncated": int(truncated),
                 })
@@ -108,6 +116,8 @@ def train_loop(settings, env, agent, buffer, run_dir, eval_callback=None,
                 obs, _ = env.reset()
                 episode = Episode(obs, env.action_space.shape)
                 success_any, first_success = False, None
+                placement = PlacementEpisode(parameters(settings)["hold_steps"])
+                original_return = 0.0
 
         if updates == 0:
             raise RuntimeError("Training ended without a parameter update.")

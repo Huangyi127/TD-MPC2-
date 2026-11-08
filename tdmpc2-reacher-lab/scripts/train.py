@@ -29,10 +29,10 @@ def main(default_config="smoke.yaml"):
     import torch
     from coffee_lab.environment import CoffeePushEnv
     from coffee_lab.evaluation import evaluate, summarize
-    from coffee_lab.io import append_csv, package_versions, write_json
+    from coffee_lab.io import append_csv, package_versions, project_provenance, save_weights, write_json
     from coffee_lab.randomness import seed_all
     from coffee_lab.training import train_loop
-    from coffee_lab.upstream import activate_source, specification, git
+    from coffee_lab.upstream import activate_source, specification
 
     if not torch.cuda.is_available():
         raise RuntimeError(f"CUDA is required by official TDMPC2. Python: {sys.executable}")
@@ -67,20 +67,39 @@ def main(default_config="smoke.yaml"):
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "python_executable": sys.executable, "packages": actual,
             "gpu": torch.cuda.get_device_name(0), "upstream": specification(),
-            "project_revision": git("rev-parse", "HEAD", cwd=ROOT),
-            "project_dirty": bool(git("status", "--porcelain", cwd=ROOT)),
-            "action_repeat": 1, "normalization": "raw state and original reward",
+            **project_provenance(ROOT),
+            "action_repeat": 1, "normalization": "raw state; no reward normalization",
+            "reward_mode": settings.get("reward_mode", "original"),
+            "observation_mode": settings.get("observation_mode", "original"),
+            "observation_shape": list(env.observation_space.shape),
             "float32_matmul_precision": torch.get_float32_matmul_precision(),
             "checkpoint_kind": "evaluation weights, not full resume state",
         })
         print(f"Python: {sys.executable}\nGPU: {torch.cuda.get_device_name(0)}\nRun: {run_dir}", flush=True)
 
+        best_rank = None
+
         def validation(controller, step):
+            nonlocal best_rank
             rows = evaluate(settings, controller,
                             range(settings["eval_seed_start"], settings["eval_seed_start"] + settings["eval_episodes"]),
                             run_dir / "validation" / f"step_{step:08d}", train_step=step)
             summary = summarize(rows)
             append_csv(run_dir / "validation.csv", {"step": step, **summary})
+            rank = (summary.get("stable_success_final", 0.),
+                    summary.get("stable_tail_fraction", 0.),
+                    summary["success_final"], -summary["final_distance_m"])
+            if step >= settings["seed_steps"] and (best_rank is None or rank > best_rank):
+                best_rank = rank
+                # Exact update count for this trainer's warmup + one-update-per-step schedule.
+                updates = settings["warmup_updates"] + step - settings["seed_steps"]
+                save_weights(controller, run_dir, "best", step, updates)
+                write_json(run_dir / "best_validation.json", {
+                    "step": step, "rank": list(rank), "summary": summary,
+                    "selection": "stable_final, stable_tail_fraction, success_final, negative_distance",
+                    "scene_seeds": list(range(settings["eval_seed_start"], settings["eval_seed_start"] + settings["eval_episodes"])),
+                    "note": "Validation selection only; evaluate separately on held-out scene seeds.",
+                })
             print(f"Validation at {step}: {summary}", flush=True)
 
         result = train_loop(settings, env, agent, buffer, run_dir, validation)

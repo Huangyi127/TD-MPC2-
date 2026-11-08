@@ -10,6 +10,7 @@ from _paths import ROOT
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default=str(ROOT / "configs/smoke.yaml"))
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-video", action="store_true")
@@ -18,7 +19,7 @@ def main():
     if not 1 <= args.steps <= 500:
         parser.error("--steps must be between 1 and 500")
     from coffee_lab.config import load_settings
-    settings = load_settings(ROOT / "configs/smoke.yaml")
+    settings = load_settings(args.config)
     settings["max_episode_steps"] = args.steps
     os.environ.setdefault("MUJOCO_GL", settings["render_backend"])
     from coffee_lab.evaluation import evaluate

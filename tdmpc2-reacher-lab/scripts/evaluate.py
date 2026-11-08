@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, help="Run name printed by train.py, or an absolute run path")
     parser.add_argument("--checkpoint", help="Defaults to checkpoints/final.pt inside the run")
+    parser.add_argument("--best", action="store_true", help="Use weights selected by validation stability metrics")
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--seed-start", type=int, default=1001)
     parser.add_argument("--modes", nargs="+", choices=["mpc", "policy", "random"], default=["mpc", "policy", "random"])
@@ -22,6 +23,8 @@ def main():
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be positive")
+    if args.best and args.checkpoint:
+        parser.error("Use either --best or --checkpoint")
     if len(set(args.modes)) != len(args.modes):
         parser.error("Do not repeat a mode")
     run_dir = Path(args.run)
@@ -38,7 +41,8 @@ def main():
 
     agent = None
     torch.set_float32_matmul_precision("high")
-    checkpoint = Path(args.checkpoint).resolve() if args.checkpoint else run_dir / "checkpoints/final.pt"
+    label = "best.pt" if args.best else "final.pt"
+    checkpoint = Path(args.checkpoint).resolve() if args.checkpoint else run_dir / "checkpoints" / label
     digest = None
     if any(mode != "random" for mode in args.modes):
         if not torch.cuda.is_available():

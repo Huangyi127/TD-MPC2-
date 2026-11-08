@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import subprocess
 
 
 def write_json(path, value):
@@ -35,6 +36,28 @@ def package_versions():
         except importlib.metadata.PackageNotFoundError:
             values[name] = "not-installed"
     return values
+
+
+def project_provenance(root):
+    """Track actual code even for an extracted source ZIP without a .git directory."""
+    root = Path(root)
+    paths = sorted([*root.glob("coffee_lab/*.py"), *root.glob("scripts/*.py"),
+                    *root.glob("scripts/*.sh"), *root.glob("configs/*.yaml"),
+                    root / "requirements-train.txt", root / "upstream.json"])
+    file_hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in paths if path.is_file()}
+    snapshot = hashlib.sha256(json.dumps(file_hashes, sort_keys=True).encode()).hexdigest()
+    def query(*args):
+        try:
+            result = subprocess.run(["git", "-C", str(root), *args], text=True,
+                                    capture_output=True, check=False)
+            return result.stdout.strip() if result.returncode == 0 else None
+        except OSError:
+            return None
+    revision = query("rev-parse", "HEAD")
+    status = query("status", "--porcelain") if revision else None
+    return {"project_revision": revision, "project_dirty": bool(status) if status is not None else None,
+            "code_sha256": snapshot, "code_files_sha256": file_hashes}
 
 
 def save_weights(agent, run_dir, label, step, updates):

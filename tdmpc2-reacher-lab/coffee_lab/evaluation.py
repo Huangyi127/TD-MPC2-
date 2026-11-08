@@ -11,6 +11,7 @@ import torch
 from coffee_lab.environment import CoffeePushEnv
 from coffee_lab.io import append_csv
 from coffee_lab.randomness import isolated_evaluation, seed_all
+from coffee_lab.stability import PlacementEpisode, parameters
 
 
 def observation_tensor(obs):
@@ -70,6 +71,8 @@ def evaluate(settings, agent, seeds, output_dir, mode="mpc", video=False,
                         writer_context = imageio.get_writer(str(video_path), fps=settings["video_fps"])
                     total_reward, success_any, first_success = 0.0, False, None
                     success_tail, latencies = [], []
+                    placement = PlacementEpisode(parameters(settings)["hold_steps"])
+                    original_return = 0.0
                     terminated = truncated = False
                     trajectory_path = output_dir / f"{mode}_scene_{scene_seed}_trajectory.csv"
                     if trajectory_path.exists():
@@ -87,6 +90,10 @@ def evaluate(settings, agent, seeds, output_dir, mode="mpc", video=False,
                                 latencies.append((time.perf_counter() - started) * 1000)
                             obs, reward, terminated, truncated, info = env.step(action)
                             total_reward += reward
+                            original_return += float(info.get("original_reward", reward))
+                            physical = info.get("placement", {})
+                            if physical:
+                                placement.add(physical)
                             success = bool(info["success"])
                             success_any = success_any or success
                             success_tail.append(success)
@@ -97,6 +104,10 @@ def evaluate(settings, agent, seeds, output_dir, mode="mpc", video=False,
                             append_csv(trajectory_path, {
                                 "step": t + 1, "reward": reward, "success": int(success),
                                 "distance_m": distance,
+                                "original_reward": float(info.get("original_reward", reward)),
+                                **physical,
+                                **{f"action_{i}": float(value) for i, value in enumerate(action)},
+                                **{f"reward_{key}": value for key, value in info.get("reward_terms", {}).items()},
                                 **{f"{part}_{axis}": values[i] for part, values in scene.items()
                                    for i, axis in enumerate("xyz")},
                             })
@@ -108,6 +119,10 @@ def evaluate(settings, agent, seeds, output_dir, mode="mpc", video=False,
                         "train_step": train_step, "scene_seed": int(scene_seed), "mode": mode,
                         "initial_state_sha256": initial_state_hash,
                         "episode_return": total_reward, "env_steps": t + 1,
+                        "original_episode_return": original_return,
+                        "control_dt_s": info.get("control_dt_s"),
+                        "required_hold_steps": placement.required,
+                        **placement.summary(),
                         "success_any": int(success_any), "success_final": int(success_tail[-1]),
                         # This is only target occupancy, not upright/stable placement.
                         "last20_target_occupancy": int(len(success_tail) >= 20 and all(success_tail[-20:])),
@@ -130,10 +145,16 @@ def evaluate(settings, agent, seeds, output_dir, mode="mpc", video=False,
 
 
 def summarize(rows):
-    return {
+    summary = {
         "episodes": len(rows),
         "success_any": float(np.mean([row["success_any"] for row in rows])),
         "success_final": float(np.mean([row["success_final"] for row in rows])),
         "episode_return": float(np.mean([row["episode_return"] for row in rows])),
         "final_distance_m": float(np.mean([row["final_distance_m"] for row in rows])),
     }
+    for key in ("stable_success_any", "stable_success_final", "stable_tail_fraction",
+                "longest_stable_steps", "goal_exits", "max_overshoot_m", "final_distance_xy_m",
+                "final_speed_mps", "final_angular_speed_radps", "final_tilt_deg", "original_episode_return"):
+        if all(key in row for row in rows):
+            summary[key] = float(np.mean([row[key] for row in rows]))
+    return summary
