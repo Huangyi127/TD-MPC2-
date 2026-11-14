@@ -4,6 +4,8 @@ import os
 import numpy as np
 
 from coffee_lab.stability import parameters, placement_metrics, shaped_reward
+from coffee_lab.upright import directed_reward, parameters as upright_parameters
+from coffee_lab.approach_settle import extra_terms
 
 
 class CoffeePushEnv:
@@ -27,10 +29,12 @@ class CoffeePushEnv:
         self.stability_config = parameters(settings)
         self.reward_mode = settings.get("reward_mode", "original")
         self.kinematics = settings.get("observation_mode", "original") == "kinematics"
-        if self.reward_mode not in {"original", "stable"}:
+        if self.reward_mode not in {"original", "stable", "upright", "approach_settle"}:
             raise ValueError("Unknown reward_mode.")
-        if self.reward_mode == "stable" and not self.kinematics:
-            raise ValueError("Stable reward requires observable velocities and previous actions.")
+        if self.reward_mode != "original" and not self.kinematics:
+            raise ValueError("Shaped rewards require kinematics observations.")
+        if self.reward_mode in {"upright", "approach_settle"}:
+            self.upright_config = upright_parameters(settings, self.stability_config["max_tilt_deg"])
         if self.kinematics:
             # 39 native features + linear/angular cup velocity + TCP velocity
             # + previous action + original XY push direction = 54 features.
@@ -60,6 +64,7 @@ class CoffeePushEnv:
         self._previous_tcp = np.asarray(scene["tcp"])
         self._previous_action = np.zeros(self.action_space.shape, dtype=np.float32)
         self._previous_distance = float(np.linalg.norm(direction))
+        self._initial_distance = self._previous_distance
         self._previous_time = float(self.raw.unwrapped.data.time)
         self._previous_cup = self._initial_cup.copy()
         self._previous_rotation = self.raw.unwrapped.data.body("obj").xmat.reshape(3, 3).copy()
@@ -130,6 +135,19 @@ class CoffeePushEnv:
         if self.reward_mode == "stable":
             reward, terms = shaped_reward(reward, metrics, self._previous_distance,
                                           action, self._previous_action, self.stability_config)
+            info["reward_terms"] = terms
+        elif self.reward_mode in {"upright", "approach_settle"}:
+            reward, terms = directed_reward(
+                reward, metrics, self._previous_cup, scene["cup"], scene["target"],
+                self._push_axis, self._initial_distance, self.stability_config["max_tilt_deg"],
+                self.upright_config)
+            if self.reward_mode == "approach_settle":
+                extras, behind, speed_limit = extra_terms(
+                    metrics, self._previous_cup, self._previous_tcp, scene["cup"], scene["tcp"],
+                    scene["target"], self._push_axis, self.stability_config)
+                terms.update(extras)
+                reward += sum(extras.values())
+                metrics.update(behind_reference_error_m=behind, training_speed_envelope_mps=speed_limit)
             info["reward_terms"] = terms
         self._previous_action = action.copy()
         self._previous_distance = metrics["goal_distance_xy_m"]

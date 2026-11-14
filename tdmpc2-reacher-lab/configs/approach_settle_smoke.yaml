@@ -1,0 +1,11 @@
+# Short pipeline test only, not a learning experiment.
+extends: approach_settle_300k.yaml
+steps: 192
+max_episode_steps: 64
+seed_steps: 128
+warmup_updates: 8
+buffer_size: 2000
+eval_freq: 192
+checkpoint_freq: 192
+eval_episodes: 1
+log_freq: 64

@@ -49,10 +49,10 @@ def validate(settings):
     from coffee_lab.stability import DEFAULTS, parameters
     mode = settings.get("reward_mode", "original")
     observation = settings.get("observation_mode", "original")
-    if mode not in {"original", "stable"} or observation not in {"original", "kinematics"}:
+    if mode not in {"original", "stable", "upright", "approach_settle"} or observation not in {"original", "kinematics"}:
         raise ValueError("Invalid reward_mode or observation_mode.")
-    if mode == "stable" and observation != "kinematics":
-        raise ValueError("Stable reward requires observation_mode: kinematics.")
+    if mode != "original" and observation != "kinematics":
+        raise ValueError("Shaped rewards require observation_mode: kinematics.")
     overrides = settings.get("stability", {})
     if not isinstance(overrides, dict) or set(overrides) - set(DEFAULTS):
         raise ValueError("Unknown stability settings.")
@@ -65,6 +65,11 @@ def validate(settings):
             raise ValueError(f"{key} must be positive")
     if type(p["hold_steps"]) is not int or not 1 <= p["hold_steps"] <= settings["max_episode_steps"]:
         raise ValueError("hold_steps must fit within an episode.")
+    if mode in {"upright", "approach_settle"}:
+        from coffee_lab.upright import parameters as upright_parameters
+        upright_parameters(settings, p["max_tilt_deg"])
+    if mode == "approach_settle" and p["goal_radius_m"] >= .08:
+        raise ValueError("The goal radius must be smaller than the 8 cm braking radius.")
     return settings
 
 

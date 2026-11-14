@@ -13,7 +13,11 @@ case "$mode" in
   smoke) exec python scripts/train_stable.py --config configs/stable_smoke.yaml "$@" ;;
   train) exec python scripts/train_stable.py "$@" ;;
   control) exec python scripts/train.py --config configs/stable_control.yaml "$@" ;;
+  upright) exec python scripts/train.py --config configs/upright_50k.yaml "$@" ;;
+  upright-smoke) exec python scripts/train.py --config configs/upright_smoke.yaml "$@" ;;
+  retrain) exec python scripts/train.py --config configs/approach_settle_300k.yaml "$@" ;;
+  retrain-smoke) exec python scripts/train.py --config configs/approach_settle_smoke.yaml "$@" ;;
   eval) exec python scripts/evaluate.py "$@" ;;
   plot) exec python scripts/plot_results.py "$@" ;;
-  *) echo 'Usage: bash scripts/run_stable_ubuntu.sh {check|smoke|train|control|eval|plot} [arguments]' >&2; exit 2 ;;
+  *) echo 'Usage: bash scripts/run_stable_ubuntu.sh {check|smoke|train|control|upright|upright-smoke|retrain|retrain-smoke|eval|plot} [arguments]' >&2; exit 2 ;;
 esac

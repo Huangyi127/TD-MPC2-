@@ -1,0 +1,14 @@
+# Matches the original-reward 50k run's seed, observations, planner and budget.
+extends: stable.yaml
+reward_mode: upright
+steps: 50000
+upright_reward:
+  progress_weight: 20.0
+  position_weight: 1.25
+  position_deadband_m: 0.005
+  lateral_weight: 0.5
+  lateral_deadband_m: 0.015
+  lateral_scale_m: 0.06
+  tilt_weight: 0.65
+  zero_credit_tilt_deg: 60.0
+  placed_bonus: 0.5

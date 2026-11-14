@@ -86,9 +86,17 @@ def main(default_config="smoke.yaml"):
                             run_dir / "validation" / f"step_{step:08d}", train_step=step)
             summary = summarize(rows)
             append_csv(run_dir / "validation.csv", {"step": step, **summary})
-            rank = (summary.get("stable_success_final", 0.),
-                    summary.get("stable_tail_fraction", 0.),
-                    summary["success_final"], -summary["final_distance_m"])
+            if settings.get("reward_mode") in {"upright", "approach_settle"}:
+                closest = summary["closest_upright_distance_xy_m"]
+                rank = (summary["stable_success_final"], summary["placed_any"],
+                        -(closest if closest is not None else 1e6), -summary["toppled_any"],
+                        -summary["final_distance_m"])
+                selection = "stable_final, placed_any, negative_closest_upright_distance, negative_topple_rate, negative_final_distance"
+            else:
+                rank = (summary.get("stable_success_final", 0.),
+                        summary.get("stable_tail_fraction", 0.),
+                        summary["success_final"], -summary["final_distance_m"])
+                selection = "stable_final, stable_tail_fraction, success_final, negative_distance"
             if step >= settings["seed_steps"] and (best_rank is None or rank > best_rank):
                 best_rank = rank
                 # Exact update count for this trainer's warmup + one-update-per-step schedule.
@@ -96,7 +104,7 @@ def main(default_config="smoke.yaml"):
                 save_weights(controller, run_dir, "best", step, updates)
                 write_json(run_dir / "best_validation.json", {
                     "step": step, "rank": list(rank), "summary": summary,
-                    "selection": "stable_final, stable_tail_fraction, success_final, negative_distance",
+                    "selection": selection,
                     "scene_seeds": list(range(settings["eval_seed_start"], settings["eval_seed_start"] + settings["eval_episodes"])),
                     "note": "Validation selection only; evaluate separately on held-out scene seeds.",
                 })

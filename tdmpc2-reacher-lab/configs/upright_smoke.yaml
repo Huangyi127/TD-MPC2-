@@ -1,0 +1,8 @@
+extends: upright_50k.yaml
+steps: 3000
+buffer_size: 20000
+warmup_updates: 20
+eval_freq: 3000
+eval_episodes: 2
+checkpoint_freq: 3000
+log_freq: 100

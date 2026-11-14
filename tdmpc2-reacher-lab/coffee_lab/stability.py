@@ -3,6 +3,8 @@
 import numpy as np
 
 
+TOPPLE_TILT_DEG = 75.0
+
 DEFAULTS = {
     "goal_radius_m": 0.025,
     "height_tolerance_m": 0.015,
@@ -41,10 +43,14 @@ def placement_metrics(cup, target, linear_velocity, angular_velocity, tilt_deg,
     stable = placed and speed <= config["max_speed_mps"] and angular_speed <= config["max_angular_speed_radps"]
     # Positive projection means past the target plane along the ORIGINAL push direction.
     overshoot = max(0.0, float(np.dot(cup[:2] - target[:2], push_axis)))
+    offset = cup[:2] - target[:2]
+    lateral = abs(float(push_axis[0] * offset[1] - push_axis[1] * offset[0]))
     return {
         "goal_distance_xy_m": distance, "height_error_m": height,
+        "cross_track_error_m": lateral,
         "cup_speed_mps": speed, "cup_angular_speed_radps": angular_speed,
         "cup_tilt_deg": float(tilt_deg), "overshoot_m": overshoot,
+        "upright": int(tilt_deg <= config["max_tilt_deg"]),
         "in_goal": int(in_goal), "placed": int(placed), "stable": int(stable),
     }
 
@@ -76,6 +82,10 @@ class PlacementEpisode:
         self.was_in_goal = False
         self.first_hold = None
         self.max_overshoot = 0.0
+        self.closest_upright = None
+        self.min_distance = float("inf")
+        self.max_tilt = 0.0
+        self.placed_any = False
         self.tail = []
         self.last = None
 
@@ -86,6 +96,12 @@ class PlacementEpisode:
         self.goal_exits += int(self.was_in_goal and not metrics["in_goal"])
         self.was_in_goal = bool(metrics["in_goal"])
         self.max_overshoot = max(self.max_overshoot, metrics["overshoot_m"])
+        distance = metrics["goal_distance_xy_m"]
+        self.min_distance = min(self.min_distance, distance)
+        self.max_tilt = max(self.max_tilt, metrics["cup_tilt_deg"])
+        self.placed_any = self.placed_any or bool(metrics["placed"])
+        if metrics["upright"] and (self.closest_upright is None or distance < self.closest_upright):
+            self.closest_upright = distance
         if self.first_hold is None and self.count >= self.required:
             self.first_hold = self.steps
         self.tail = (self.tail + [int(metrics["stable"])])[-self.required:]
@@ -101,6 +117,11 @@ class PlacementEpisode:
             "longest_stable_steps": self.longest,
             "first_stable_hold_step": self.first_hold,
             "goal_exits": self.goal_exits, "max_overshoot_m": self.max_overshoot,
+            "closest_upright_distance_xy_m": self.closest_upright,
+            "min_distance_xy_m": self.min_distance,
+            "max_tilt_deg": self.max_tilt,
+            "toppled_any": int(self.max_tilt >= TOPPLE_TILT_DEG),
+            "placed_any": int(self.placed_any),
             "final_distance_xy_m": self.last["goal_distance_xy_m"],
             "final_speed_mps": self.last["cup_speed_mps"],
             "final_angular_speed_radps": self.last["cup_angular_speed_radps"],

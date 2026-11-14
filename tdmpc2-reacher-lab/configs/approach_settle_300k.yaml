@@ -1,0 +1,4 @@
+# Full simulation retraining; retreat remains an evaluation-only ablation.
+extends: upright_50k.yaml
+reward_mode: approach_settle
+steps: 300000

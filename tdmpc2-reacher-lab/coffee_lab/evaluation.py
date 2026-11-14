@@ -154,7 +154,13 @@ def summarize(rows):
     }
     for key in ("stable_success_any", "stable_success_final", "stable_tail_fraction",
                 "longest_stable_steps", "goal_exits", "max_overshoot_m", "final_distance_xy_m",
-                "final_speed_mps", "final_angular_speed_radps", "final_tilt_deg", "original_episode_return"):
+                "final_speed_mps", "final_angular_speed_radps", "final_tilt_deg", "original_episode_return",
+                "min_distance_xy_m", "max_tilt_deg", "toppled_any", "placed_any"):
         if all(key in row for row in rows):
             summary[key] = float(np.mean([row[key] for row in rows]))
+    if all("closest_upright_distance_xy_m" in row for row in rows):
+        distances = [row["closest_upright_distance_xy_m"] for row in rows
+                     if row["closest_upright_distance_xy_m"] is not None]
+        summary["upright_distance_episodes"] = len(distances)
+        summary["closest_upright_distance_xy_m"] = float(np.mean(distances)) if distances else None
     return summary
