@@ -19,6 +19,3 @@ cd tdmpc2-workspace/tdmpc2-reacher-lab
 code .
 ```
 
-若已配置 GitHub SSH 公钥，也可使用 `git@github.com:Huangyi127/TD-MPC2-.git` 克隆。
-
-开始工作前运行 `git pull --ff-only`；完成修改后检查差异，使用 `git add`、`git commit`、`git push` 上传，再到另一台电脑拉取。私有仓库需在 Ubuntu 单独认证。
