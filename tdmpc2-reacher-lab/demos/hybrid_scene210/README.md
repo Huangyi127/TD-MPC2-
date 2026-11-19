@@ -1,5 +1,7 @@
 # 推杯入位混合控制演示
 
+[返回项目首页](../../../README.md)
+
 **2026-11-19 · 场景 210 · 250000 步权重 · 单场景演示**
 
 [观看完整视频](recording/hybrid_demo.mp4) · [逐步轨迹](recording/trajectory.csv) · [机器可读结果](recording/summary.json) · [复现脚本](../../scripts/export_hybrid_demo.py)

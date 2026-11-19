@@ -58,7 +58,7 @@ git pull --ff-only
 
 ```bash
 git diff
-git add tdmpc2-reacher-lab/README.md
+git add README.md
 git diff --cached
 git commit -m "docs: update project instructions"
 git push
@@ -66,7 +66,7 @@ git push
 
 新代码文件也需要 `git add`。在另一台机器上开始工作前，再运行 `git pull --ff-only`。优先遵循“Windows 推送完成 → Ubuntu 拉取并修改 → Ubuntu 推送完成 → Windows 拉取”，避免两台机器同时修改同一段代码。
 
-如果你已经在 `tdmpc2-reacher-lab/` 子目录中，Git 命令仍然可用，但 `git add` 路径应改为相对于当前目录，例如 `git add README.md`。
+如果你已经在 `tdmpc2-reacher-lab/` 子目录中，Git 命令仍然可用，但 `git add` 路径应改为相对于当前目录，修改仓库根 README 时使用 `git add ../README.md`。
 
 ## 未提交修改或提交分叉时
 
