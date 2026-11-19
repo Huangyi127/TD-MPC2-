@@ -1,0 +1,6 @@
+{
+  "step": 250000,
+  "updates": 250000,
+  "sha256": "5c45263c885e605204c60cc55390f99900d89804e5940c8ef8c4c497216c3f87",
+  "kind": "model weights for evaluation; not a full training-resume snapshot"
+}

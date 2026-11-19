@@ -34,6 +34,7 @@ wandb/
 *.ckpt
 *.safetensors
 *.mp4
+!/tdmpc2-reacher-lab/demos/hybrid_scene210/recording/hybrid_demo.mp4
 *.zip
 *.tar
 *.tar.gz

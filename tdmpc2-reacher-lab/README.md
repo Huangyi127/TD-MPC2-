@@ -1,10 +1,12 @@
 # 基于 TD-MPC2 的机械臂推杯入位：将杯子推到咖啡机下方
 
+**最新结果：** [最终实验报告](FINAL_REPORT.md)记录已完成的训练与改进过程；[混合控制演示](demos/hybrid_scene210/README.md)提供视频、逐步轨迹和复现方法。[观看视频](demos/hybrid_scene210/recording/hybrid_demo.mp4)。该演示的接触推杯和撤离阶段主要由规则控制，需与纯 TD-MPC2 评测区分。
+
 **2026-11-08 稳定推杯版本：[Ubuntu 20.04 训练说明](docs/Ubuntu20稳定推杯训练.md)。** 针对推过头、到位后继续滑走新增可观测速度、稳定奖励、严格停留评测和最佳验证权重选择；入口为 `scripts/train_stable.py`。保留原始基线，新增变体需从头训练。
 
 **训练代码入口：[训练入门](docs/训练入门.md)。** 先运行 `scripts/train_smoke.py` 验证真实参数更新、权重保存和闭环评测，再运行 `scripts/train_baseline.py`。算法复用固定提交的官方 TD-MPC2，网络、损失与规划器不作修改；新版 Meta-World 接口与训练工程由本项目实现。
 
-下方保留的是早期项目设计。实际运行参数、脚本与验证状态以训练入门文档为准；目前不宣称已在 Ubuntu GPU 上完成训练或达到特定成功率。
+下方保留的是早期项目设计。已完成实验的实际运行参数、指标与限制以[最终实验报告](FINAL_REPORT.md)为准；不要将早期规划目标视作已验证结果。
 
 双端开发：[Windows / Ubuntu Git 同步指南](docs/git_sync.md)。
 

@@ -150,6 +150,8 @@ python -u scripts/compare_mpc_retreat.py \
 
 ## 6. 发布记录
 
+**2026-11-19 补充演示：** 首次纯模型回放的场景 210 虽末尾稳定，但中途杯体明显倾斜，说明“末尾稳定”不能代替“全程平稳”。现已提供[混合控制视频、轨迹和复现说明](demos/hybrid_scene210/README.md)：前 40 步使用受约束的 TD-MPC2 动作，接触推杯及撤离主要使用规则参考。该单场景演示最大倾角 2.13°、最终水平误差 1.74 cm、最后连续 233 步稳定。这是控制规则加入后的效果，不替换或提高本报告记录的纯模型成功率。
+
 [下载本次训练权重与日志（GitHub Release）](https://github.com/Huangyi127/TD-MPC2-/releases/tag/coffee-push-approach-settle-300k)。发布页提供 25 万步的 `best.pt`、30 万步的 `final.pt`、全量检查点包、训练日志及 SHA-256 校验文件。只做评测可单独下载需要的权重；全量包保留 `checkpoints/` 目录结构和各权重对应的 JSON。权重不包含优化器或经验回放。
 
 本页的训练数字来自该轮保存的 `status.json`、`settings.json`、`validation.csv` 和 `best_validation.json`。并入 GitHub 时，应把本页与表中链接的最终版代码和配置放在同一提交中。若一起发布结果，使用小体积 CSV/JSON、曲线或实际录出的精选片段；精选片段应注明检查点和场景。仓库当前默认忽略 `runs/`、权重、MP4、上游 checkout 和本地环境。当前证据是单训练种子的仿真结果；不能外推为真机效果、跨种子普遍提升，或把这一轮组合改动当作单因素消融。
